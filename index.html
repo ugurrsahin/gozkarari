@@ -26,7 +26,7 @@ h1,h2,.kodbuyuk,.giriskart b,.podyum b,.oduller b,.ust .ad{font-family:var(--bas
 #giris>div{position:relative;z-index:1}
 #giris .sol{padding:clamp(28px,7vh,80px) 20px 60px clamp(20px,6vw,96px);align-self:center}
 #giris h1{font-size:clamp(50px,7.6vw,112px);line-height:.88;letter-spacing:-.05em}
-#giris .ozet{font-size:clamp(17px,1.5vw,20px);max-width:32ch;margin:20px 0 26px}
+#giris .ozet{font-size:clamp(17px,1.5vw,20px);max-width:32ch;margin:20px 0 26px;text-wrap:balance}
 .form{display:grid;gap:12px;max-width:400px}.form label{font-weight:700}
 .form input::placeholder{color:var(--soluk)}.form input{display:block;width:100%;margin-top:6px;padding:14px 16px;border:0;border-radius:10px;background:var(--pano);font-weight:600;font-size:18px}
 .form .kodsatir{display:flex;gap:10px;align-items:flex-end}.form .kodsatir label{flex:1;min-width:0}
@@ -145,8 +145,20 @@ linear-gradient(#DADEE6,#C3C9D5 calc(100% - var(--yer)),var(--zemin) calc(100% -
 }
 @media (max-width:480px){.ust .ad{display:none}}
 @media (prefers-reduced-motion:reduce){.giriskart b,.podyum div{animation:none}.giriskart,.kart{transition:none!important}.acildi .bor.gercek{animation:none}}
+
+/* yılbaşı */
+#kar{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.yilSahne svg{display:block;width:100%;height:100%}
+#giris>.muzikBtn{position:absolute;right:clamp(20px,4vw,64px);top:max(calc(11vh - 58px),34px);z-index:6;background:var(--duvar)}
+#giris>.isikIp{position:absolute;inset:0 0 auto;height:44px;pointer-events:none;z-index:2}
+.isilti{animation:isilti 2.4s ease-in-out infinite}@keyframes isilti{50%{opacity:.4}}
+.yeniyil{font:800 26px/1.1 var(--baslik);letter-spacing:-.02em}
+.yilbasi #giris #girisAlan{height:min(76vh,760px);margin-top:3vh}
+@media (max-width:900px){.yilbasi #giris .sol{padding-top:86px}#giris>.muzikBtn{top:38px;right:20px}.yilbasi #giris #girisAlan{height:auto;min-height:320px;margin-top:12px;position:relative}.yilbasi .yilSahne svg{position:absolute;inset:0}}
+@media (prefers-reduced-motion:reduce){.isilti{animation:none}}
 </style></head><body>
 <main id="giris">
+  <button class="dugme ince muzikBtn" type="button" hidden></button>
   <div class="sol">
     <h1>Göz Kararı</h1>
     <p class="ozet">Bir zürafa insandan kaç kat uzun? Nesneyi doğru boya getir, arkadaşlarından daha yakın ol.</p>
@@ -161,7 +173,7 @@ linear-gradient(#DADEE6,#C3C9D5 calc(100% - var(--yer)),var(--zemin) calc(100% -
 </main>
 <div id="oyun" hidden>
   <header class="ust"><span class="ad">Göz Kararı</span><span id="turNo"></span><span class="bosluk"></span>
-    <button class="dugme ince" id="kilitBtn" hidden></button><button class="dugme ince" id="sesBtn"></button><button class="dugme ince" id="cikBtn">Odadan çık</button></header>
+    <button class="dugme ince" id="kilitBtn" hidden></button><button class="dugme ince muzikBtn" hidden></button><button class="dugme ince" id="sesBtn"></button><button class="dugme ince" id="cikBtn">Odadan çık</button></header>
   <div class="duzen"><section id="sahne"></section><aside class="tablo"><h2>Puan tablosu <span id="kisi"></span></h2><ol id="tablo"></ol></aside></div>
 </div>
 <div id="uyari" role="status"></div>
@@ -192,6 +204,7 @@ const DUSUS = 1.8;                     // puanın düşme hızı
 const EK = [30,20,10], TAM_EK = 50;
 const RENKLER = ["#C8324A","#1F6BC4","#0B7A48","#8B3FC7","#B8500F","#0E7490","#B0186F","#4D5B0B","#4338CA","#7A4A21","#475569","#0F5C4D"];
 const N = Object.fromEntries(NESNELER.map(n => [n.id, n]));
+const YILBASI = (t => t.getMonth() === 11 || (t.getMonth() === 0 && t.getDate() <= 10))(new Date());   // 1 Aralık - 10 Ocak
 /* ---------- yardımcılar ---------- */
 const $ = s => document.querySelector(s);
 const el = (ad, sinif, yazi) => { const e = document.createElement(ad); if(sinif) e.className = sinif; if(yazi != null) e.textContent = yazi; return e; };
@@ -672,6 +685,7 @@ function finalEkrani(){
   const p = el("div","podyum");
   for(const i of [1,0,2]){ const o = l[i]; if(!o){ p.append(el("i")); continue; } const k = el("div","p"+(i+1)); k.style.background = RENKLER[o.renk]; k.append(el("b","",i+1), el("span","",o.ad), el("span","",o.puan + " puan")); p.append(k); }
   d.append(p);
+  if(YILBASI) d.append(el("p","yeniyil","Herkese mutlu yıllar!"));
   const u = el("ul","oduller"); for(const [ad,ne] of S.oduller || []){ const li = el("li"); li.append(el("b","",ad), el("span","",ne)); u.append(li); } d.append(u);
   if(benSahip()){ const a = el("div","ayarlar"); ayarlar(a); d.append(a); const b = el("button","dugme ana","Yeniden oyna"); b.style.justifySelf = "start"; b.onclick = () => { if(H && H.asama === "final") oyunuBaslat(); }; d.append(b); }
   else d.append(el("p","","Oda sahibi yeniden başlatırsa oyun kendiliğinden açılır."));
@@ -694,11 +708,119 @@ addEventListener("resize", () => { if(R && S && S.asama === "tur") R.ciz(); });
 addEventListener("pointerdown", sesHazirla, { passive:true });
 $("#nick").value = adim;
 const link = new URLSearchParams(location.search).get("oda"); if(link){ $("#kod").value = link.toUpperCase().slice(0,5); $("#kurBtn").classList.remove("ana"); $("#girBtn").classList.add("ana"); }
-(() => {   // giriş ekranı: insanın yanında boyuna karar veremeyen zürafa
+(() => {   if(YILBASI) return;   // yılbaşı sahnesi yilbasi.js içinde
+  // giriş ekranı: insanın yanında boyuna karar veremeyen zürafa
   const g = ikili($("#girisAlan"), N.insan, N.zurafa), dogru = N.zurafa.m/N.insan.m;
   (function don(n){ if(!$("#giris").hidden) g.ciz(azHareket() ? dogru : dogru*Math.exp(Math.sin(n/1500)*.95 - .35)); requestAnimationFrame(don); })(0);
 })();
 requestAnimationFrame(kare);
+/* =========================================================
+   YILBAŞI: giriş sahnesi, kar ve müzik
+   1 Aralık - 10 Ocak arasında kendiliğinden açılır, sonra oyun normal hâline döner.
+   Şarkılar telif süresi dolmuş geleneksel ezgilerdir, tarayıcıda çalınır:
+   Jingle Bells (J. Pierpont, 1857), We Wish You a Merry Christmas, Deck the Halls.
+   ========================================================= */
+
+/* ---------- müzik ---------- */
+const SARKILAR = [
+  { hiz:200, olcu:4, akor:"G G G C C D D G G G G C C D D G G G G G C G A D G G G G C G D G",
+    ezgi:`D4:1 B4:1 A4:1 G4:1 D4:3 D4:.5 D4:.5 D4:1 B4:1 A4:1 G4:1 E4:4 E4:1 C5:1 B4:1 A4:1 F#4:4 D5:1 D5:1 C5:1 A4:1 B4:4
+      D4:1 B4:1 A4:1 G4:1 D4:4 D4:1 B4:1 A4:1 G4:1 E4:4 E4:1 C5:1 B4:1 A4:1 D5:1 D5:1 D5:1 D5:1 E5:1 D5:1 C5:1 A4:1 G4:2 D5:2
+      B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4 C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:1 B4:1 A4:1 A4:1 B4:1 A4:2 D5:2
+      B4:1 B4:1 B4:2 B4:1 B4:1 B4:2 B4:1 D5:1 G4:1.5 A4:.5 B4:4 C5:1 C5:1 C5:1.5 C5:.5 C5:1 B4:1 B4:1 B4:.5 B4:.5 D5:1 D5:1 C5:1 A4:1 G4:4` },
+  { hiz:150, olcu:3, bas:2, akor:"- G C A D B Em D G G D A D G D D G",
+    ezgi:`D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:2 D4:1
+      G4:1 G4:1 G4:1 F#4:2 F#4:1 G4:1 F#4:1 E4:1 D4:2 A4:1 B4:1 A4:1 G4:1 D5:1 D4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:3` },
+  { hiz:176, olcu:4, akor:"G G D G G G D G D G G D G G C G",
+    ezgi:`D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2
+      D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 A4:.5 B4:.5 C5:.5 A4:.5 B4:1.5 A4:.5 G4:1 F#4:1 G4:2
+      A4:1.5 B4:.5 C5:1 A4:1 B4:1.5 C5:.5 D5:1 A4:1 B4:.5 C#5:.5 D5:1 E5:.5 F#5:.5 G5:1 F#5:1 E5:1 D5:2
+      D5:1.5 C5:.5 B4:1 A4:1 G4:1 A4:1 B4:1 G4:1 E5:.5 E5:.5 E5:.5 E5:.5 D5:1.5 C5:.5 B4:1 A4:1 G4:2` }
+];
+const AKOR = { G:[43,55,59,62], C:[48,55,60,64], D:[50,57,62,66], A:[45,57,61,64], B:[47,54,57,63], Em:[40,55,59,64] };
+const notaNo = s => ({ C:0,"C#":1,D:2,E:4,F:5,"F#":6,G:7,A:9,B:11 })[s.slice(0,-1)] + 12*(+s.slice(-1) + 1);
+const calan = SARKILAR.map(s => {      // [vuruş, nota, uzunluk, güç]
+  const l = [], bas = s.bas || 0; let v = bas;
+  for(const p of s.ezgi.trim().split(/\s+/)){ const [n,u] = p.split(":"); l.push([v - bas, notaNo(n) + 12, +u, .16]); v += +u; }
+  s.akor.split(" ").forEach((a,i) => { if(a === "-") return; const b = i*s.olcu - bas, [k,...u] = AKOR[a]; l.push([b, k, 1.6, .15]); for(let j = 1; j < s.olcu; j++) for(const n of u) l.push([b + j, n, .7, .028]); if(s.olcu === 4) l.push([b + 2, k + 7, 1.2, .09]); });
+  return { l:l.sort((a,b) => a[0] - b[0]), son:v - bas + 2, sn:60/s.hiz };
+});
+let muzikAcik = kalici.al("gk-muzik") !== "0", muzik = null;
+function can(t, no, sure, guc, cikis){     // küçük çan sesi
+  const f = 440*Math.pow(2, (no - 69)/12), parlak = no > 70;
+  for(const [k,g,u] of parlak ? [[1,1,1.5],[3,.22,.5],[5.4,.07,.22]] : [[1,1,Math.max(.4,sure*.5)]]){
+    const o = ac.createOscillator(), z = ac.createGain(); o.type = parlak ? "sine" : "triangle"; o.frequency.value = f*k;
+    z.gain.setValueAtTime(.0001, t); z.gain.linearRampToValueAtTime(guc*g, t + .006); z.gain.exponentialRampToValueAtTime(.0001, t + u);
+    o.connect(z).connect(cikis); o.start(t); o.stop(t + u + .02);
+  }
+}
+function muzikBasla(){
+  if(!YILBASI || !muzikAcik || muzik || !ac || document.hidden) return;
+  const c = ac.createGain(); c.gain.value = .5; c.connect(ac.destination);
+  const m = muzik = { c, sarki:+(depo.al("gk-sarki") || 0) % calan.length, i:0, t:0 };
+  m.z = setInterval(() => {
+    if(ac.state !== "running") return; if(!m.t || m.t < ac.currentTime - 1.5 && m.i === 0) m.t = ac.currentTime + .15;
+    for(;;){
+      const s = calan[m.sarki];
+      if(m.i >= s.l.length){ if(m.t + s.son*s.sn > ac.currentTime + .6) return; m.t = Math.max(ac.currentTime + .1, m.t + s.son*s.sn); m.i = 0; m.sarki = (m.sarki + 1) % calan.length; depo.koy("gk-sarki", m.sarki); continue; }
+      const [v,no,u,g] = s.l[m.i], t = m.t + v*s.sn; if(t > ac.currentTime + .6) return;
+      if(t > ac.currentTime - .05) can(Math.max(t, ac.currentTime), no, u*s.sn, g, c); m.i++;
+    }
+  }, 120);
+}
+function muzikDur(){ if(!muzik) return; clearInterval(muzik.z); const c = muzik.c; c.gain.setTargetAtTime(0, ac.currentTime, .08); setTimeout(() => c.disconnect(), 600); muzik = null; }
+function muzikYaz(){ for(const b of document.querySelectorAll(".muzikBtn")){ b.hidden = !YILBASI; b.textContent = muzikAcik ? "Müziği kapat" : "Müziği aç"; } }
+muzikYaz();
+
+if(YILBASI){
+  document.body.classList.add("yilbasi");
+  // tarayıcılar ilk dokunuştan önce ses çaldırmaz; ilk tıklama ya da tuşta başlar
+  for(const o of ["pointerdown","pointerup","keydown"]) addEventListener(o, e => { if(e.target.closest && e.target.closest(".muzikBtn")) return; sesHazirla(); muzikBasla(); }, { passive:true });
+  for(const b of document.querySelectorAll(".muzikBtn")) b.onclick = () => { muzikAcik = !muzikAcik; kalici.koy("gk-muzik", muzikAcik ? "1" : "0"); sesHazirla(); muzikAcik ? muzikBasla() : muzikDur(); muzikYaz(); };
+  document.addEventListener("visibilitychange", () => document.hidden ? muzikDur() : muzikBasla());
+
+  /* ---------- kar ---------- */
+  if(!azHareket()){
+    const c = el("canvas"); c.id = "kar"; c.setAttribute("aria-hidden","true"); document.body.append(c);
+    const g = c.getContext("2d"); let W, Y, p = [], o = 0;
+    const boy = () => { const k = Math.min(2, devicePixelRatio || 1); W = innerWidth; Y = innerHeight; c.width = W*k; c.height = Y*k; g.setTransform(k,0,0,k,0,0); const n = Math.min(130, Math.round(W*Y/9500));
+      p = Array.from({ length:n }, () => { const d = Math.random(); return { x:Math.random()*W, y:Math.random()*Y, r:1 + d*d*3.2, v:18 + d*46, a:Math.random()*6.3, s:.4 + Math.random()*.8 }; }); };
+    boy(); addEventListener("resize", boy);
+    (function yag(n){
+      requestAnimationFrame(yag); const k = Math.min(.05, (n - o)/1000); o = n; g.clearRect(0,0,W,Y);
+      g.fillStyle = "rgba(255,255,255,.9)"; g.strokeStyle = "rgba(60,78,125,.28)"; g.lineWidth = 1; g.beginPath();
+      for(const q of p){ q.y += q.v*k; q.a += q.s*k; q.x += Math.sin(q.a)*14*k; if(q.y > Y + 5){ q.y = -5; q.x = Math.random()*W; } g.moveTo(q.x + q.r, q.y); g.arc(q.x, q.y, q.r, 0, 6.3); }
+      g.fill(); g.stroke();
+    })(0);
+  }
+
+  /* ---------- giriş sahnesi ---------- */
+  let kn = 0;
+  const cizim = (n, renk, x, y, h) => {    // oyundaki silüeti sahneye tabanı (x,y) olacak şekilde koyar
+    const id = "yk" + kn++, w = h*n.o; return atob(n.s.split(",")[1]).replace("<svg ", `<svg x="${x - w/2}" y="${y - h}" width="${w}" height="${h}" fill="${renk}" `).replace(/fill="#000"/g, m => n.id === "insan" ? `fill="${renk}"` : m).replace('<mask id="m"', `<mask id="${id}" fill="#000"`).replace("url(#m)", `url(#${id})`);
+  };
+  const sapka = (x, y, k, a) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M-20 0Q-16 -34 8 -42Q30 -44 36 -22Q26 -28 20 -24Q20 -10 20 0Z" fill="#C7304F"/><circle cx="37" cy="-18" r="7" fill="#fff"/><rect x="-25" y="-6" width="50" height="13" rx="6.5" fill="#fff"/></g>`;
+  const kat = (y, w, h) => `<path d="M400 ${y}C${400+w*.12} ${y+h*.45} ${400+w*.3} ${y+h*.75} ${400+w/2} ${y+h}Q${400+w*.38} ${y+h+16} ${400+w*.26} ${y+h+2}Q${400+w*.13} ${y+h+20} 400 ${y+h+6}Q${400-w*.13} ${y+h+20} ${400-w*.26} ${y+h+2}Q${400-w*.38} ${y+h+16} ${400-w/2} ${y+h}C${400-w*.3} ${y+h*.75} ${400-w*.12} ${y+h*.45} 400 ${y}Z"`;
+  const katlar = [[430,400,190],[320,330,180],[220,250,160],[136,170,130]];
+  const agac = katlar.map(([y,w,h],i) => kat(y,w,h) + ` fill="${["#14523F","#186049","#1C6D53","#217A5D"][i]}"/>` + `<path d="M${400-w*.36} ${y+h-14}Q400 ${y+h+34} ${400+w*.36} ${y+h-14}" fill="none" stroke="#E9C46A" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>`).join("");
+  const toplar = [[340,240,0],[452,262,1],[398,214,2],[318,360,3],[402,336,0],[474,372,1],[356,424,2],[288,466,1],[438,452,3],[512,480,0],[360,540,3],[246,592,0],[444,566,2],[306,596,1],[388,606,1],[498,600,3],[556,604,2]]
+    .map(([x,y,r],i) => `<circle class="isilti" style="animation-delay:${-(i*.37)%2.4}s" cx="${x}" cy="${y}" r="${i%3 ? 9 : 11}" fill="${["#E0476A","#F2C75C","#F4F6FB","#7E9BE8"][r]}"/>`).join("");
+  const hediye = (x, w, h, r, k) => `<g><rect x="${x}" y="${690-h}" width="${w}" height="${h}" rx="3" fill="${r}"/><rect x="${x+w/2-6}" y="${690-h}" width="12" height="${h}" fill="${k}"/><rect x="${x-4}" y="${690-h}" width="${w+8}" height="13" rx="3" fill="${r}"/><rect x="${x+w/2-6}" y="${690-h}" width="12" height="13" fill="${k}"/><path d="M${x+w/2} ${690-h}q-26 -26 -27 -8q2 10 27 8q26 -26 27 -8q-2 10 -27 8z" fill="none" stroke="${k}" stroke-width="6"/></g>`;
+  const yildizlar = [[70,90],[150,190],[230,60],[560,80],[640,190],[720,70],[760,250],[40,280],[610,300],[300,130]].map(([x,y],i) => `<circle class="isilti" style="animation-delay:${-i*.5}s" cx="${x}" cy="${y}" r="${2+i%2}" fill="#fff"/>`).join("");
+  const alan = $("#girisAlan"); alan.className = "yilSahne";
+  alan.innerHTML = `<svg viewBox="0 0 800 760" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="yg" x2="0" y2="1"><stop stop-color="#33457A"/><stop offset=".75" stop-color="#8FA2CF"/><stop offset="1" stop-color="#C7D0E6"/></linearGradient></defs>
+    <rect y="-600" width="800" height="1360" fill="#33457A"/><rect width="800" height="760" fill="url(#yg)"/>${yildizlar}<circle cx="664" cy="124" r="42" fill="#F1F4FB" opacity=".92"/>
+    <path d="M0 640Q150 560 330 620T640 600T800 610V760H0Z" fill="#B4C0DD"/><path d="M0 690Q200 656 400 676T800 668V760H0Z" fill="#EEF2FA"/>
+    <rect x="378" y="610" width="44" height="80" fill="#5A3A2E"/>${agac}${toplar}
+    <path d="M400 92l13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z" fill="#F2C75C"/>
+    ${cizim(N.zurafa, "#8E1F3A", 662, 700, 430)}${sapka(724, 299, 1.05, 10)}
+    ${cizim(N.insan, "#1B2F63", 122, 706, 176)}${sapka(130, 541, .8, -4)}
+    ${hediye(204,70,52,"#A32A47","#F2C75C")}${hediye(286,54,76,"#2F4A8F","#F4F6FB")}${hediye(446,84,46,"#1B2F63","#E0476A")}
+    <path d="M0 712Q180 696 400 706T800 700V760H0Z" fill="#fff"/></svg>`;
+  const ip = el("div","isikIp"); ip.setAttribute("aria-hidden","true");
+  ip.innerHTML = `<svg width="100%" height="44"><defs><pattern id="ip" width="160" height="44" patternUnits="userSpaceOnUse"><path d="M0 2Q80 32 160 2" fill="none" stroke="#0f1524" stroke-width="2.5"/>${[[16,8,"#E0476A"],[48,16,"#F2C75C"],[80,18,"#7E9BE8"],[112,16,"#F4F6FB"],[144,8,"#4FB58E"]].map(([x,y,r],i) => `<path class="isilti" style="animation-delay:${-i*.5}s" d="M${x} ${y-2}q7 8 0 17q-7 -9 0 -17z" fill="${r}"/>`).join("")}</pattern></defs><rect width="100%" height="44" fill="url(#ip)"/></svg>`;
+  $("#giris").append(ip);
+}
 function konfeti(){
   if(azHareket()) return;
   const c = el("canvas"); c.id = "konfeti"; document.body.append(c); const g = c.getContext("2d"); const W = c.width = innerWidth, Y = c.height = innerHeight;
